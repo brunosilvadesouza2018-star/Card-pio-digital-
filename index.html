@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Cardápio - Gestão Total</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #2ed573;
+            --dark: #2f3542;
+            --bg: #f1f2f6;
+            --action: #ffa502;
+            --admin: #57606f;
+            --finance: #1e90ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 200px; }
+
+        /* TELA DE BLOQUEIO */
+        #bloqueio-assinatura {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98);
+            z-index: 9999;
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .container { max-width: 500px; margin: auto; padding: 15px; }
+
+        .btn-apoio { display: block; background: var(--action); color: white; text-align: center; padding: 15px; margin: 15px 0; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14px; animation: pulse 2s infinite; border: none; width: 100%; cursor: pointer; }
+        
+        .btn-config { background: var(--admin); color: white; padding: 12px; border-radius: 12px; font-size: 12px; font-weight: 600; border: none; width: 48%; cursor: pointer; }
+        .btn-finance { background: var(--finance); color: white; padding: 12px; border-radius: 12px; font-size: 12px; font-weight: 600; border: none; width: 48%; cursor: pointer; }
+        .flex-buttons { display: flex; justify-content: space-between; margin-bottom: 20px; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+        .admin-panel { display: none; background: white; padding: 20px; border-radius: 20px; margin-bottom: 25px; border: 2px solid #ddd; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .admin-section { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .admin-section h3 { font-size: 16px; margin-bottom: 12px; color: var(--dark); }
+
+        .report-box { background: #f9f9f9; padding: 10px; border-radius: 10px; font-size: 13px; max-height: 200px; overflow-y: auto; margin-top: 10px; border: 1px solid #eee; }
+        .report-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #ddd; }
+
+        .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f9f9f9; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+        .cat-add-flex { display: flex; gap: 5px; margin-top: 10px; }
+        .cat-add-flex input { margin-bottom: 0; flex: 2; }
+        .btn-add-cat { background: var(--dark); color: white; border: none; border-radius: 8px; padding: 0 15px; font-weight: 600; cursor: pointer; }
+
+        .edit-item { background: #f1f2f6; padding: 10px; border-radius: 10px; margin-bottom: 10px; position: relative; }
+        .btn-del-prod { position: absolute; top: 5px; right: 5px; background: none; border: none; color: #ff4757; font-weight: bold; cursor: pointer; }
+        input, textarea, select { width: 100%; margin-bottom: 8px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; }
+        
+        .new-product-box { background: #e8f4fd; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px dashed var(--finance); }
+
+        .delivery-box { background: #fff; padding: 15px; border-radius: 15px; margin-top: 20px; border: 1px solid #ddd; }
+        
+        .btn-save { background: var(--secondary); color: white; border: none; padding: 15px; border-radius: 12px; width: 100%; font-weight: 700; cursor: pointer; }
+        .btn-add-prod { background: var(--finance); color: white; border: none; padding: 10px; border-radius: 8px; width: 100%; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+
+        .category-title { font-weight: 700; font-size: 18px; color: var(--dark); margin: 25px 0 15px; border-left: 5px solid var(--primary); padding-left: 10px; }
+        .product-card { background: white; padding: 15px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .product-info h4 { color: var(--dark); font-size: 16px; }
+        .product-info .ingredients { color: #747d8c; font-size: 12px; line-height: 1.4; }
+        .product-info .price { color: var(--primary); font-weight: 700; }
+        .add-btn { background: var(--primary); color: white; border: none; width: 45px; height: 45px; border-radius: 12px; font-size: 24px; cursor: pointer; }
+
+        .footer-cart { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px 20px; box-shadow: 0 -5px 20px rgba(0,0,0,0.1); z-index: 100; display: flex; flex-direction: column; gap: 8px; }
+        .footer-row { display: flex; gap: 10px; justify-content: center; }
+        .btn-whatsapp-order { background: var(--secondary); color: white; border: none; padding: 16px; border-radius: 15px; font-size: 14px; font-weight: 700; flex: 3; cursor: pointer; }
+        .btn-clear-cart { background: #dfe4ea; color: #a4b0be; border: none; padding: 16px; border-radius: 15px; font-size: 14px; font-weight: 700; flex: 1; cursor: pointer; }
+    </style>
+</head>
+<body onload="verificarAssinatura()">
+
+<div id="bloqueio-assinatura">
+    <h1 style="color: var(--primary);">⚠️ ASSINATURA VENCIDA</h1>
+    <p style="margin: 20px 0;">O prazo de 30 dias + 3 dias de tolerância expirou. Seu acesso foi bloqueado para pedidos e gestão.</p>
+    <a href="https://mpago.la/2RKTJQe" target="_blank" class="btn-apoio" style="animation: none; font-size: 18px;">
+        💳 RENOVAR MENSALIDADE
+    </a>
+    <button onclick="confirmarPagamentoSimulado()" style="background: var(--secondary); border: none; color: white; padding: 10px; border-radius: 8px; margin-top: 15px; cursor: pointer;">
+        ✅ JÁ PAGUEI / SOLICITAR LIBERAÇÃO
+    </button>
+</div>
+
+<header>
+    <h1>Play Cardápio</h1>
+    <p>⚡ O seu delivery favorito ⚡</p>
+</header>
+
+<div class="container">
+    <a href="https://mpago.la/2RKTJQe" target="_blank" class="btn-apoio" id="aviso-prazo">
+        💎 ASSINATURA MENSAL: MANTENHA SEU APP ATIVO!
+    </a>
+
+    <div class="flex-buttons">
+        <button class="btn-config" onclick="togglePanel('admin-panel')">⚙️ CARDÁPIO</button>
+        <button class="btn-finance" onclick="togglePanel('finance-panel')">📊 FINANCEIRO</button>
+    </div>
+
+    <div id="admin-panel" class="admin-panel">
+        <div class="admin-section">
+            <h3>📱 WhatsApp da Empresa</h3>
+            <input type="text" id="config-phone">
+        </div>
+        <div class="admin-section">
+            <h3>📂 Categorias</h3>
+            <div id="cat-selectors" class="cat-grid"></div>
+            <div class="cat-add-flex">
+                <input type="text" id="new-cat-name" placeholder="Nova categoria...">
+                <button class="btn-add-cat" onclick="addCategory()">＋</button>
+            </div>
+        </div>
+        
+        <div class="admin-section">
+            <h3>✨ Novo Produto</h3>
+            <div class="new-product-box">
+                <select id="new-prod-cat"></select>
+                <input type="text" id="new-prod-nome" placeholder="Nome do produto">
+                <textarea id="new-prod-desc" placeholder="Descrição"></textarea>
+                <input type="number" id="new-prod-preco" placeholder="Preço">
+                <button class="btn-add-prod" onclick="addProduct()">＋ Adicionar</button>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3>🍔 Editar Itens</h3>
+            <div id="editor-lista"></div>
+        </div>
+        <button class="btn-save" onclick="salvarGeral()">✅ SALVAR TUDO</button>
+    </div>
+
+    <div id="finance-panel" class="admin-panel">
+        <div class="admin-section">
+            <h3>💸 Taxas</h3>
+            <label><small>Desconto (%)</small></label><input type="number" id="config-cupom">
+            <label><small>Taxa Entrega (R$)</small></label><input type="number" id="config-taxa">
+        </div>
+        <div class="admin-section">
+            <h3>📈 Estatísticas</h3>
+            <div class="stats-grid">
+                <div class="stat-card"><small>PEDIDOS</small><b id="stat-pedidos">0</b></div>
+                <div class="stat-card"><small>FATURADO</small><b id="stat-faturamento">R$ 0</b></div>
+            </div>
+        </div>
+        <div class="admin-section">
+            <h3>📋 Relatório de Vendas</h3>
+            <div id="relatorio-vendas" class="report-box"></div>
+            <button onclick="resetStats()" style="margin-top:10px; border:none; color:red; font-size:10px; font-weight:600;">🗑️ ZERAR TUDO</button>
+        </div>
+        <button class="btn-save" style="background: var(--finance);" onclick="salvarGeral()">✅ SALVAR FINANCEIRO</button>
+    </div>
+
+    <div class="delivery-box">
+        <h3>🛵 Finalizar Pedido</h3>
+        <input type="text" id="user-address" placeholder="Endereço">
+        <textarea id="user-obs" placeholder="Observações"></textarea>
+        <p id="display-taxa" style="font-size: 13px; color: var(--finance); font-weight: 600;">Taxa de entrega: R$ 0,00</p>
+    </div>
+
+    <div id="menu-container"></div>
+</div>
+
+<div class="footer-cart">
+    <div style="text-align: center; font-weight: 700; color: var(--primary); margin-bottom: 5px;">
+        TOTAL COM TAXA: R$ <span id="total-geral">0,00</span>
+    </div>
+    <div class="footer-row">
+        <button class="btn-clear-cart" onclick="esvaziarCarrinho()">🗑️</button>
+        <button class="btn-whatsapp-order" onclick="finalizarPedido()">🛒 ENVIAR PEDIDO (<span id="cart-count">0</span>)</button>
+    </div>
+</div>
+
+<script>
+    const defaultData = {
+        phone: "5511999999999",
+        allCategories: ["Hambúrguer", "Pizza", "Bebidas"],
+        activeCats: ["Hambúrguer", "Pizza", "Bebidas"],
+        cupom: 0, taxaKm: 5.00,
+        stats: { totalPedidos: 0, faturamentoTotal: 0, itensVendidos: {} },
+        products: [{ cat: 'Hambúrguer', nome: 'X-Burguer Tradicional', desc: 'Carne e queijo', preco: 22.00 }],
+        dataInstalacao: new Date().getTime(),
+        assinaturaAtiva: false
+    };
+
+    let db = JSON.parse(localStorage.getItem('playCardapioDB')) || defaultData;
+    let carrinho = [];
+
+    // --- LÓGICA DE COBRANÇA (30 + 3 DIAS) ---
+    function verificarAssinatura() {
+        const hoje = new Date().getTime();
+        const umDiaMS = 24 * 60 * 60 * 1000;
+        const prazo30Dias = 30 * umDiaMS;
+        const prazoTolerancia = 3 * umDiaMS;
+        
+        const tempoDecorrido = hoje - db.dataInstalacao;
+
+        if (!db.assinaturaAtiva) {
+            // Se passou de 33 dias total -> BLOQUEIA
+            if (tempoDecorrido > (prazo30Dias + prazoTolerancia)) {
+                document.getElementById('bloqueio-assinatura').style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            } 
+            // Se passou de 30 dias mas está nos 3 dias de tolerância -> APENAS AVISA
+            else if (tempoDecorrido > prazo30Dias) {
+                const btnApoio = document.getElementById('aviso-prazo');
+                btnApoio.innerText = "⚠️ PRAZO VENCIDO! PAGUE EM ATÉ 3 DIAS PARA NÃO SER BLOQUEADO";
+                btnApoio.style.background = "red";
+            }
+        }
+    }
+
+    function confirmarPagamentoSimulado() {
+        alert("Enviando solicitação de verificação para o sistema Mercado Pago...");
+        db.assinaturaAtiva = true;
+        localStorage.setItem('playCardapioDB', JSON.stringify(db));
+        location.reload();
+    }
+
+    // --- RESTANTE DO APP IGUALZINHO ---
+    function renderMenu() {
+        const container = document.getElementById('menu-container');
+        container.innerHTML = '';
+        let catAtual = '';
+        db.products.forEach(p => {
+            if (db.activeCats.includes(p.cat)) {
+                if (p.cat !== catAtual) {
+                    catAtual = p.cat;
+                    container.innerHTML += `<h2 class="category-title">${catAtual}</h2>`;
+                }
+                container.innerHTML += `<div class="product-card"><div class="product-info"><h4>${p.nome}</h4><p class="ingredients">${p.desc}</p><p class="price">R$ ${p.preco.toFixed(2).replace('.',',')}</p></div><button class="add-btn" onclick="addCart('${p.nome}', ${p.preco})">+</button></div>`;
+            }
+        });
+        updateStatsDisplay();
+        atualizarTotal();
+    }
+
+    function addCategory() {
+        const val = document.getElementById('new-cat-name').value.trim();
+        if(val && !db.allCategories.includes(val)) { db.allCategories.push(val); db.activeCats.push(val); document.getElementById('new-cat-name').value = ''; loadAdminData(); }
+    }
+
+    function addProduct() {
+        const cat = document.getElementById('new-prod-cat').value;
+        const nome = document.getElementById('new-prod-nome').value.trim();
+        const desc = document.getElementById('new-prod-desc').value.trim();
+        const preco = parseFloat(document.getElementById('new-prod-preco').value);
+        if(nome && preco) { db.products.push({ cat, nome, desc, preco }); loadAdminData(); }
+    }
+
+    function deleteProduct(index) { if(confirm("Excluir?")) { db.products.splice(index, 1); loadAdminData(); } }
+
+    function loadAdminData() {
+        document.getElementById('config-phone').value = db.phone;
+        const catBox = document.getElementById('cat-selectors');
+        catBox.innerHTML = db.allCategories.map(c => `<label><input type="checkbox" class="cat-check" value="${c}" ${db.activeCats.includes(c)?'checked':''}> ${c}</label>`).join('');
+        document.getElementById('new-prod-cat').innerHTML = db.allCategories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        const editor = document.getElementById('editor-lista');
+        editor.innerHTML = '';
+        db.products.forEach((p, i) => {
+            let options = db.allCategories.map(cat => `<option value="${cat}" ${p.cat === cat ? 'selected' : ''}>${cat}</option>`).join('');
+            editor.innerHTML += `<div class="edit-item"><button class="btn-del-prod" onclick="deleteProduct(${i})">✕</button><select id="cat-${i}">${options}</select><input type="text" value="${p.nome}" id="nome-${i}"><textarea id="desc-${i}">${p.desc}</textarea><input type="number" value="${p.preco}" id="preco-${i}"></div>`;
+        });
+    }
+
+    function togglePanel(id) {
+        const p = document.getElementById(id);
+        const vis = p.style.display === 'block';
+        document.querySelectorAll('.admin-panel').forEach(x => x.style.display = 'none');
+        if (!vis) { p.style.display = 'block'; if(id === 'admin-panel') loadAdminData(); if(id === 'finance-panel') { document.getElementById('config-cupom').value = db.cupom; document.getElementById('config-taxa').value = db.taxaKm; updateStatsDisplay(); } }
+    }
+
+    function salvarGeral() {
+        db.phone = document.getElementById('config-phone').value;
+        if(document.getElementById('config-cupom')) db.cupom = parseFloat(document.getElementById('config-cupom').value) || 0;
+        if(document.getElementById('config-taxa')) db.taxaKm = parseFloat(document.getElementById('config-taxa').value) || 0;
+        const boxes = document.querySelectorAll('.cat-check');
+        db.activeCats = []; boxes.forEach(b => { if(b.checked) db.activeCats.push(b.value); });
+        db.products.forEach((p, i) => { if(document.getElementById(`cat-${i}`)) { p.cat = document.getElementById(`cat-${i}`).value; p.nome = document.getElementById(`nome-${i}`).value; p.desc = document.getElementById(`desc-${i}`).value; p.preco = parseFloat(document.getElementById(`preco-${i}`).value); } });
+        localStorage.setItem('playCardapioDB', JSON.stringify(db));
+        location.reload();
+    }
+
+    function atualizarTotal() {
+        let sub = carrinho.reduce((s, i) => s + i.preco, 0);
+        let t = carrinho.length > 0 ? db.taxaKm : 0;
+        if(db.cupom > 0) sub -= (sub * db.cupom / 100);
+        document.getElementById('display-taxa').innerText = `Taxa: R$ ${t.toFixed(2).replace('.',',')}`;
+        document.getElementById('total-geral').innerText = (sub + t).toFixed(2).replace('.',',');
+        document.getElementById('cart-count').innerText = carrinho.length;
+    }
+
+    function addCart(nome, preco) { carrinho.push({nome, preco}); atualizarTotal(); }
+    function esvaziarCarrinho() { if(confirm("Limpar?")) { carrinho = []; atualizarTotal(); } }
+
+    function finalizarPedido() {
+        const end = document.getElementById('user-address').value;
+        if(carrinho.length === 0 || !end) return alert("Carrinho vazio ou sem endereço!");
+        let sub = carrinho.reduce((s, i) => s + i.preco, 0);
+        db.stats.totalPedidos++;
+        db.stats.faturamentoTotal += (sub + db.taxaKm);
+        carrinho.forEach(it => { db.stats.itensVendidos[it.nome] = (db.stats.itensVendidos[it.nome] || 0) + 1; });
+        localStorage.setItem('playCardapioDB', JSON.stringify(db));
+        let msg = "*🔥 NOVO PEDIDO 🔥*%0A";
+        carrinho.forEach(it => msg += `*${it.nome}* - R$ ${it.preco.toFixed(2)}%0A`);
+        msg += `%0A📍 *End:* ${end}%0A💰 *TOTAL: R$ ${document.getElementById('total-geral').innerText}*`;
+        window.open(`https://wa.me/${db.phone}?text=${msg}`, '_blank');
+    }
+
+    function updateStatsDisplay() {
+        document.getElementById('stat-pedidos').innerText = db.stats.totalPedidos;
+        document.getElementById('stat-faturamento').innerText = `R$ ${db.stats.faturamentoTotal.toFixed(2)}`;
+        const rel = document.getElementById('relatorio-vendas');
+        rel.innerHTML = '';
+        Object.entries(db.stats.itensVendidos).sort((a,b)=>b[1]-a[1]).forEach(([n, q]) => { rel.innerHTML += `<div class="report-item"><span>${n}</span><b>${q}x</b></div>`; });
+    }
+
+    function resetStats() { if(confirm("Zerar?")) { db.stats = { totalPedidos: 0, faturamentoTotal: 0, itensVendidos: {} }; localStorage.setItem('playCardapioDB', JSON.stringify(db)); updateStatsDisplay(); } }
+
+    renderMenu();
+</script>
+</body>
+</html>
